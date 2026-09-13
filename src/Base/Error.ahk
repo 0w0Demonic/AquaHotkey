@@ -92,13 +92,12 @@ class AquaHotkey_Error extends AquaHotkey {
                 if (!(this is Error)) {
                     throw ValueError("cannot call method from prototype")
                 }
-                if (!(value is Error)) {
-                    throw TypeError("expected an Error",, Type(value))
-                }
-                if (IsSet(value)) {
-                    DefineProp(this, "Cause", { Get: (_) => value })
-                } else {
+                if (!IsSet(value)) {
                     DeleteProp(this, "Cause")
+                } else if (!(value is Error)) {
+                    throw TypeError("expected an Error",, Type(value))
+                } else {
+                    DefineProp(this, "Cause", { Get: (_) => value })
                 }
             }
         }
@@ -106,3 +105,4 @@ class AquaHotkey_Error extends AquaHotkey {
         ;@endregion
     }
 }
+
