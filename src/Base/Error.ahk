@@ -89,7 +89,7 @@ class AquaHotkey_Error extends AquaHotkey {
         Cause {
             get => false
             set {
-                if (!(this is Error)) {
+                if (ObjHasOwnProp(this, "__Class")) {
                     throw ValueError("cannot call method from prototype")
                 }
                 if (!IsSet(value)) {
