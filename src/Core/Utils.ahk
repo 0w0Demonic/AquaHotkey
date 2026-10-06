@@ -657,14 +657,14 @@ Deref(this) => %this%
  * from calling {@link ObjOwnProps()}. This function is required when checking
  * whether a function is callable with a given number of parameters.
  * 
- * @param   {Any}  Obj  any value
+ * @param   {Any}  Value  any value
  * @returns {Boolean}
  * @see {@link AcceptsParamCount()}
  * @example
- * Enumer := ObjOwnProps(Obj)
+ * Enumer := ObjOwnProps(Value)
  * MsgBox(IsObjOwnPropsEnumerator(Enumer)) ; true
  */
-IsObjOwnPropsEnumerator(Obj) {
+IsObjOwnPropsEnumerator(Value) {
     static GetProp(PropName, PropType) {
         PropDesc := GetOwnPropDesc(Func.Prototype, PropName)
         if (!ObjHasOwnProp(PropDesc, PropType)) {
@@ -678,17 +678,17 @@ IsObjOwnPropsEnumerator(Obj) {
     static IsVariadic := GetProp("IsVariadic", "Get")
     static Name       := GetProp("Name",       "Get")
 
-    return (Obj is Func) && IsBuiltIn(Obj) && !MaxParams(Obj)
-        && !MinParams(Obj) && !IsVariadic(Obj) && (Name(Obj) == "")
+    return (Value is Func) && IsBuiltIn(Value) && !MaxParams(Value)
+        && !MinParams(Value) && !IsVariadic(Value) && (Name(Value) == "")
 }
 
 /**
  * Determines whether the given object is callable with the given amount of
  * parameters without causing it to throw immediately. Same as
- * `HasMethod(Obj,, ParamSize)`, but handles the edge case of
- * `HasMethod(ObjOwnProps(Obj),, 1)` incorrectly returning `false`.
+ * `HasMethod(Value,, ParamSize)`, but handles the edge case of
+ * `HasMethod(ObjOwnProps(Value),, 1)` incorrectly returning `false`.
  * 
- * @param   {Object}   Obj        any object
+ * @param   {Any}      Value      any object
  * @param   {Integer}  ParamSize  parameter size
  * @returns {Boolean}
  * @example
@@ -698,22 +698,19 @@ IsObjOwnPropsEnumerator(Obj) {
  * AcceptsParamCount(Enumer, 2) ; ==> true
  * HasMethod(Enumer,, 2) ; ==> false (oops!)
  */
-AcceptsParamCount(Obj, ParamSize) {
-    if (!IsObject(Obj)) {
-        throw TypeError("Expected an object",, Type(Obj))
-    }
-    return HasMethod(Obj, ParamSize) || IsObjOwnPropsEnumerator(Obj)
+AcceptsParamCount(Value, ParamSize) {
+    return HasMethod(Value, ParamSize) || IsObjOwnPropsEnumerator(Value)
 }
 
 /**
  * Retrieves an enumerator for an object. Throws, if unsuccessful.
  * 
- * @param   {Object}    Obj      any object
+ * @param   {Any}       Value    any object
  * @param   {Integer?}  ArgSize  argument size
  * @returns {Enumerator}
  */
-GetEnumerator(Obj, ArgSize := 1) {
-    if (!TryGetEnumerator(&Out, Obj, ArgSize)) {
+GetEnumerator(Value, ArgSize := 1) {
+    if (!TryGetEnumerator(&Out, Value, ArgSize)) {
         throw Out
     } else {
         return Out
@@ -726,14 +723,14 @@ GetEnumerator(Obj, ArgSize := 1) {
  * Use {@link TryGetEnumerator()} to get more detailed error messages,
  * or the enumerator itself.
  *
- * @param   {Object}    Obj      any object
+ * @param   {Any}       Value    any object
  * @param   {Integer?}  ArgSize  argument size
  * @returns {Boolean}
  * @example
  * IsEnumerable([1, 2, 3], 2)
  * ; ==> true (`for Key, Value in [1, 2, 3]` is valid)
  */
-IsEnumerable(Obj, ArgSize := 1) => TryGetEnumerator(&Ignore, Obj, ArgSize)
+IsEnumerable(Value, ArgSize := 1) => TryGetEnumerator(&Ignore, Value, ArgSize)
 
 /**
  * Attempts to retrieve an enumerator for an object.
@@ -742,49 +739,44 @@ IsEnumerable(Obj, ArgSize := 1) => TryGetEnumerator(&Ignore, Obj, ArgSize)
  * On failure, this function returns `false` and `&Out` receives an error.
  *
  * @param   {VarRef<Enumerator|Error>}  Out      (out) enumerator or error
- * @param   {Object}                    Obj      any object
+ * @param   {Any}                       Value    any object
  * @param   {Integer?}                  ArgSize  argument size
  * @returns {Boolean}
  */
-TryGetEnumerator(&Out, Obj, ArgSize := 1) {
+TryGetEnumerator(&Out, Value, ArgSize := 1) {
     if (!IsInteger(ArgSize)) {
-        Out := TypeError("Expected an Integer",, Type(ArgSize))
+        Value := TypeError("Expected an Integer",, Type(ArgSize))
         return false
     }
     if (ArgSize <= 0) {
-        Out := ValueError("argument size must be > 0",, ArgSize)
+        Value := ValueError("argument size must be > 0",, ArgSize)
         return false
     }
     
     ; `.__Enum()` always takes priority before `.Call()`.
     ; Also allowed to be something like `String.Prototype.__Enum()`.
-    if (HasProp(Obj, "__Enum")) {
-        Obj := Obj.__Enum(ArgSize)
+    if (HasProp(Value, "__Enum")) {
+        Value := Value.__Enum(ArgSize)
     }
 
-    ; at this point, `Obj` MUST be an object AND callable
-    ; TODO use `is Object` instead?
-    if (!IsObject(Obj)) {
-        Out := TypeError("Expected an object",, Type(Obj))
-        return false
-    }
-    if (!HasMethod(Obj)) {
-        Out := MethodError("not enumerable",, Type(Obj))
+    ; at this point, `Value` MUST be callable
+    if (!HasMethod(Value)) {
+        Value := MethodError("not enumerable",, Type(Value))
         return false
     }
 
     ; do some assertions on the parameter length of the stream source.
-    ; we allow `Obj` to be a non-func callable object, in which case we need
+    ; we allow `Value` to be a non-func callable object, in which case we need
     ; to account for the additional `this` parameter.
-    if (Obj is Func) {
-        f := Obj
+    if (Value is Func) {
+        f := Value
         ThisParam := 0
     } else {
         ThisParam := 1
-        f := GetMethod(Obj, "Call")
+        f := GetMethod(Value, "Call")
     }
 
-    Obj := ObjBindMethod(Obj)
+    Value := ObjBindMethod(Value)
 
     static GetProp(PropName, PropType) {
         PropDesc := GetOwnPropDesc(Func.Prototype, PropName)
@@ -821,14 +813,14 @@ TryGetEnumerator(&Out, Obj, ArgSize := 1) {
 ;.  else {
 ;.      static IsByRef := GetProp("IsByRef", "Call")
 ;.      loop (Hi - ThisParam) {
-;.          if (!IsByRef(Obj, A_Index + ThisParam)) {
+;.          if (!IsByRef(Value, A_Index + ThisParam)) {
 ;.              throw ValueError("not a ByRef parameter",, "#" . A_Index)
 ;.          }
 ;.      }
 ;.  }
 
-    ObjSetBase(Obj, Enumerator.Prototype)
-    Out := Obj
+    ObjSetBase(Value, Enumerator.Prototype)
+    Out := Value
     return true
 }
 
