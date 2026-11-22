@@ -166,6 +166,46 @@ class AquaHotkey_String extends AquaHotkey {
             DllCall("msvcrt.dll\_wcsrev", "Str", Str := this, "CDecl Str")
             return Str
         }
+
+        /**
+         * Returns the common prefix of this and the other string.
+         *
+         * @param   {String}  Str  any string
+         * @returns {String}
+         * @example
+         * "empathy".CommonPrefix("empty") ; "emp"
+         */
+        CommonPrefix(Other, CaseSense := false) {
+            return String.CommonPrefix(this, Other, CaseSense)
+        }
+
+        /**
+         * Returns the common prefix of this and the other string.
+         *
+         * @param   {String}      Str1       first string
+         * @param   {String}      Str2       second string
+         * @param   {Primitive?}  CaseSense  case sensitivity (`StrCompare`)
+         * @returns {String}
+         * @example
+         * String.CommonPrefix("empathy", "empty") ; "emp"
+         */
+        static CommonPrefix(Str1, Str2, CaseSense := false) {
+            if (!IsPrimitive(Str1)) {
+                throw TypeError("Expected a String",, Type(Str1))
+            }
+            if (!IsPrimitive(Str2)) {
+                throw TypeError("Expected a String",, Type(Str2))
+            }
+            Result := ""
+            loop (Min(StrLen(Str1), StrLen(Str2))) {
+                Char := SubStr(Str1, A_Index, 1)
+                if (StrCompare(Char, SubStr(Str2, A_Index, 1), CaseSense)) {
+                    break
+                }
+                Result .= Char
+            }
+            return Result
+        }
         
         ;@endregion
         ;-----------------------------------------------------------------------
@@ -207,3 +247,4 @@ class AquaHotkey_String extends AquaHotkey {
         ;@endregion
     }
 }
+
