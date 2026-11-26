@@ -1,6 +1,6 @@
 #Include "%A_LineFile%\..\..\Interfaces\IBuffer.ahk"
 #Include "%A_LineFile%\..\..\Interfaces\ISet.ahk"
-#DllLoad "BitSet.dll"
+#DllLoad "*i BitSet.dll"
 
 /**
  * An {@link ISet} implementation of bits in a bit vector. Indices are 0-based.
