@@ -151,8 +151,20 @@ class AquaHotkey_String extends AquaHotkey {
             if (n < 0) {
                 throw ValueError("n < 0",, n)
             }
-            n_Amount_Of_Spaces := Format("{: " . n . "}", " ")
-            return StrReplace(n_Amount_Of_Spaces, A_Space, this)
+
+            Chunk := this
+            ChunkSize := 1
+
+            Result := ""
+            while (LSB := n & (-n)) {
+                n &= ~LSB
+                while (ChunkSize != LSB) {
+                    Chunk .= Chunk
+                    ChunkSize <<= 1
+                }
+                Result .= Chunk
+            }
+            return Result
         }
 
         /**
