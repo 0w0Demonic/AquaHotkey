@@ -134,7 +134,7 @@ Project organization and structure:
 
 ## AquaHotkeyX
 
-For a complete reference, see [API Overview](./docs/api-overview.md).
+For a complete reference, see [API Overview](./docs/api-overview.md). See [cookbook.md](./cookbook.md) for a showcase of the most useful ones.
 
 - Overview:
   - [AquaHotkeyX API Overview](./docs/api-overview.md)

@@ -42,6 +42,7 @@ When the script loads, AquaHotkey copies the methods and properties from the ext
 Also see:
 
 - [Index](./index.md)
+- [Cookbook](./cookbook.md)
 
 Clone this repository into one of the [lib folders](https://www.autohotkey.com/docs/v2/Scripts.htm#lib):
 
@@ -288,7 +289,7 @@ Div(a, b) => (a / b)
 Div.TryCall(0, 0).OnFailure((*) => MsgBox("failed."))
 ```
 
-For a quick overview, see [API Overview](/docs/api-overview.md).
+For a quick overview, see [cookbook.md](./cookbook.md) or [API Overview](/docs/api-overview.md).
 
 ## About
 
