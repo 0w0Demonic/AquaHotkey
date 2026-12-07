@@ -148,5 +148,5 @@ class BaseStream extends Enumerator {
      *     MsgBox("no values present")
      * }
      */
-    static Empty() => this.Cast((*) => false)
+    static Empty() => this((*) => false)
 }
