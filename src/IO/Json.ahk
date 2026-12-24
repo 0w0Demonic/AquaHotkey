@@ -697,6 +697,43 @@ class Json extends Class
         return Result
     }
 
+    /**
+     * Reads the specified JSON file and converts it into an AHK value.
+     * 
+     * @param   {String}  FilePath  path of the file to be read
+     * @param   {Any?}    T         the type to be constructed
+     * @returns {Any}
+     * @example
+     * Json.LoadFromFile("orders.json", Order[])
+     */
+    static LoadFromFile(FilePath, T?) => this.Load(FileRead(FilePath), T)
+
+    /**
+     * Reads the specified JSON file and converts it into an AHK value, casted
+     * into the inner type described by this instance.
+     * 
+     * @param   {String}  FilePath  path of the file to be read
+     * @returns {Any}
+     * @example
+     * Json(Order[]).LoadFromFile("orders.json")
+     */
+    LoadFromFile(FilePath) => this.Load(FileRead(FilePath))
+
+    /**
+     * Serializes an AHK value into its JSON representation and outputs it into
+     * the specified file.
+     * 
+     * If the file already exists, its contents are **overwritten**.
+     * 
+     * @param   {String}  FilePath  path of the file to be written
+     * @param   {Any}     Value     the AHK value to be serialized into JSON
+     */
+    static DumpToFile(FilePath, Value) {
+        FileObj := FileOpen(FilePath, "w")
+        FileObj.Write(Value.ToJson())
+        FileObj.Close()
+    }
+
     ;@endregion
     ;---------------------------------------------------------------------------
     ;@region Duck Types

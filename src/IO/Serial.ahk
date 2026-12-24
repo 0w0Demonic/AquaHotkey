@@ -441,3 +441,42 @@ class AquaHotkey_Serial extends AquaHotkey {
 
     ;@endregion
 }
+
+;@region Functions
+
+/**
+ * Serializes an AHK value into its binary form and write it into the
+ * specified file.
+ * 
+ * If the file already exists, its contents are **overwritten**.
+ * 
+ * Use `FileOpen(...).WriteObject(...)` to write multiple objects in
+ * sequence, into the same file.
+ * 
+ * @param  {String}  FilePath  the file to write
+ * @param  {Any}     Value     the AHK value to be serialized
+ */
+Serialize(FilePath, Value) {
+    FileObj := FileOpen(FilePath, "w")
+    FileObj.WriteObject(Value)
+    FileObj.Close()
+}
+
+/**
+ * Reconstructs an AHK value from the specified binary file.
+ * 
+ * Only the first value is read from the files, if more than one is present.
+ * 
+ * Use `FileOpen(...).ReadObject(...)` to read sequences of multiple values.
+ * 
+ * @param  {String}  FilePath  the file to read
+ * @return {Any}
+ */
+Deserialize(FilePath) {
+    FileObj := FileOpen(FilePath, "r")
+    Result  := FileObj.ReadObject()
+    FileObj.Close()
+    return Result
+}
+
+;@endregion
