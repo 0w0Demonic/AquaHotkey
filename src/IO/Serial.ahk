@@ -455,6 +455,8 @@ class AquaHotkey_Serial extends AquaHotkey {
  * 
  * @param  {String}  FilePath  the file to write
  * @param  {Any}     Value     the AHK value to be serialized
+ * @example
+ * Serialize("data.bin", { foo: [1, 2, 3, 4], bar: "baz" })
  */
 Serialize(FilePath, Value) {
     FileObj := FileOpen(FilePath, "w")
@@ -471,6 +473,8 @@ Serialize(FilePath, Value) {
  * 
  * @param  {String}  FilePath  the file to read
  * @return {Any}
+ * @example
+ * MyDataObj := Deserialize("data.bin")
  */
 Deserialize(FilePath) {
     FileObj := FileOpen(FilePath, "r")
