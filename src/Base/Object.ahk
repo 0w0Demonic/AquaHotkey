@@ -1,7 +1,5 @@
 #Include "%A_LineFile%\..\..\Core\AquaHotkey.ahk"
 
-;@region Extensions
-
 /**
  * Object utilities, mostly for the creation of new properties.
  * 
@@ -14,7 +12,23 @@
  * @see     https://www.github.com/0w0Demonic/AquaHotkey
  */
 class AquaHotkey_Object extends AquaHotkey {
+    ;@region static __New()
+
+    static __New() {
+        this.Requires(
+            AquaHotkey_cfg_OverrideObjectConstructor?,
+            "Object.Prototype.__New")
+        
+        super.__New()
+    }
+
+    ;@endregion
+    ;---------------------------------------------------------------------------
+    ;@region Any
+
     class Any {
+        ;@region static __New()
+
         static __New() {
             Proto := this.Prototype
             DefineMethod(Proto, "BindMethod",  ObjBindMethod)
@@ -30,6 +44,8 @@ class AquaHotkey_Object extends AquaHotkey {
             }
         }
 
+        ;@endregion
+        ;-----------------------------------------------------------------------
         ;@region General
 
         /**
@@ -143,6 +159,9 @@ class AquaHotkey_Object extends AquaHotkey {
         /**
          * Returns the object that owns property `PropName`.
          * 
+         * If the object does not have the specified property, this method
+         * returns `false`
+         * 
          * @inlined
          * @param   {String}  PropName  name of the property
          * @returns {Object|false}
@@ -203,35 +222,125 @@ class AquaHotkey_Object extends AquaHotkey {
          * @returns {Enumerator}
          */
         OwnProps() => ObjOwnProps(this)
+
+        ;@endregion
     }
 
     ;@endregion
     ;---------------------------------------------------------------------------
-    ;@region WithBase()
+    ;@region Object
 
     class Object {
+        ;@region WithBase()
+
         /**
          * Creates a new object with the specified base object.
          * 
          * This method can only be called directly by the `Object` class, and
          * no subclasses.
          * 
-         * @param   {Object}  BaseObj  the base object
+         * The second parameter `PropsObj` declares properties that should be
+         * defined for the new object.
+         * 
+         * @param   {Object}   BaseObj   the base object
+         * @param   {Object?}  PropsObj  properties to define for the object
          * @returns {Object}
+         * @see {@link DefineProps()}
          * @example
          * BaseObj     := Object()
          * DerivingObj := Object.WithBase(BaseObj)
+         * 
+         * DerivingObj := Object.WithBase(BaseObj, {
+         *     Prop1: { Value: 42 },
+         *     Prop2: { Get: (_) => "getter prop" }
+         * })
          */
-        static WithBase(BaseObj) {
+        static WithBase(BaseObj, PropsObj := {}) {
             if (this != Object) {
-                throw TypeError('This method can only be called by Object',,
-                            this.Prototype.__Class)
+                throw TypeError("Expected this static method to be called by 'Object', not by a subclass.",,
+                    "class " . this.Prototype.__Class)
             }
-            return { base: BaseObj }
+            return DefineProps({ base: BaseObj }, PropsObj)
         }
+
+        ;@endregion
+        ;-----------------------------------------------------------------------
+        ;@region Assign()
+
+        /**
+         * Copies all properties found in `Sources*` into the `Target` object.
+         * 
+         * Supported parameters are plain objects and pairs of property
+         * key/value. Uses getter/setter functions, if that's how the property
+         * was defined.
+         * 
+         * @returns {Object}
+         * @example
+         * Arr := [ { c: 1 }, { d: 2 } ]
+         * Object.Assign(Obj, "a", "b", { c: "d" }, Arr*)
+         * ;                  \______/   \______/   \__/
+         * ;                    KVPs       obj      objs (through varargs)
+         */
+        static Assign(Target, Sources*) {
+            if (this != Object) {
+                throw TypeError(
+                    "Expected this static method to be called directly by 'Object', not by a subclass", -2,
+                    this.Prototype.__Class . ".Assign(...)")
+            }
+            if (!IsObject(Target)) {
+                throw TypeError("Expected an Object",, Type(Target))
+            }
+            Enumer := Sources.__Enum(1)
+            while (Enumer(&A)) {
+                if (ObjGetBase(A) == Object.Prototype) {
+                    ; plain object: iterate thru its props
+                    for PropName in ObjOwnProps(A) {
+                        PropDesc := GetPropDesc(A, PropName)
+                        if (ObjHasOwnProp(PropDesc, "Value")
+                         || ObjHasOwnProp(PropDesc, "Get"))
+                        {
+                            Target.%PropName% := A.%PropName%
+                        }
+                    }
+                    ; `A` is assumed to be a property key at this point
+                } else if (IsObject(A) || !(A is Primitive)) {
+                    throw TypeError("Expected a String or plain Object",, Type(A))
+                } else if (!Enumer(&B)) {
+                    throw ValueError("Expected value for property",, A)
+                } else {
+                    ; assign KVP
+                    Target.%A% := B
+                }
+            }
+            return Target
+        }
+
+        ;@endregion
+        ;-----------------------------------------------------------------------
+        ;@region __New()
+
+        /**
+         * Allows you to use the regular `Object()` constructor just like
+         * {@link AquaHotkey_ObjectAssign.Object.Assign() `Object.Assign`}.
+         * 
+         * Requires {@link AquaHotkey_cfg_OverrideObjectConstructor}.
+         * 
+         * @param   {Any*}  Sources  KVPs or plain objects
+         * @see {@link AquaHotkey_ObjectAssign.Object.Assign()}
+         * @example
+         * #Include <AquaHotkey\cfg\OverrideObjectConstructor>
+         * 
+         * Arr := [ { c: 1 }, { d: 2 } ]
+         * Obj := Object("a", "b", { c: "d" }, Arr*)
+         * ;             \______/   \______/   \__/
+         * ;               KVPs       obj      objs (through varargs)
+         */
+        __New(Sources*) {
+            Object.Assign(this, Sources*)
+        }
+
+        ;@endregion
     }
 
     ;@endregion
 }
-
-;@endregion
